@@ -36,6 +36,44 @@ def cosine_similarity(a, b):
 
 ### Version used : 0.28
 
+### Client
+```py
+messages = [
+                    {"role": "system", "content": {{System prompt}}},
+                    {"role": "user", "content": {{User Message}}},
+                    {"role": "assistant", "content": {{Assistant Message}}},
+                    ...
+                ]
+
+openai.api_key = os.getenv('OPENAI_API_KEY')
+        response = openai.ChatCompletion.create(
+            model="gpt-4",
+            messages=messages,
+            tools=tools,
+        )
+```
+
+### pass functions to client 
+
+```py
+ tools = [
+            {
+                "type": "function",
+                "function": {
+                    "name": {{name}},
+                    "description": {{description}},
+                    "parameters": {
+                        "type": {{type}},
+                        "properties": {},
+                        "required": [{{parameters}}]
+                    },
+                },
+            },
+]
+
+tool_calls = response['choices'][0]['message'].get('tool_calls')
+```
+
 ### Get text embedding
 ```py
 def get_embedding(text):
@@ -87,3 +125,17 @@ def get_openai_classification(text):
     category = response.choices[0].text.strip()
     return category.split('\n')[0].strip()
 ```
+
+## Panda 
+
+### Export mongo collection to .xlsx
+```py
+def generate_excel_file(collection_name):
+    collection_cursor = mongo_db[collection_name].find()
+    df = pd.DataFrame(list(collection_cursor))
+    excel_path = os.path.join('static', 'files', f'{collection_name}.xlsx')
+    os.makedirs(os.path.dirname(excel_path), exist_ok=True)
+    df.to_excel(excel_path, index=False)
+    return excel_path
+```
+
